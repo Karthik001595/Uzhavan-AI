@@ -1,0 +1,1819 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>உழவன் AI — Uzhavan AI | World's First Tamil Agricultural Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Tamil:wght@400;600;700;900&family=Noto+Sans+Tamil:wght@300;400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ════════════════════════════════════════════════
+   ROOT DESIGN SYSTEM — UZHAVAN AI
+════════════════════════════════════════════════ */
+:root {
+  --paddy-deep: #1a3a1a;
+  --paddy-mid: #2d5a27;
+  --paddy-light: #4a7c3f;
+  --paddy-pale: #7ab648;
+  --earth-dark: #2c1810;
+  --earth-mid: #5c3a1e;
+  --earth-warm: #8b5e3c;
+  --gold-bright: #f5c842;
+  --gold-pale: #fde68a;
+  --soil-red: #8b2500;
+  --harvest-orange: #e07b39;
+  --sky-blue: #b3d9f5;
+  --water-blue: #4a90b8;
+  --cream: #f5f0e8;
+  --white-warm: #fdfaf5;
+  --glass-dark: rgba(26, 58, 26, 0.75);
+  --glass-light: rgba(255, 253, 245, 0.12);
+  --glass-card: rgba(255, 253, 245, 0.08);
+  --shadow-deep: 0 20px 60px rgba(0,0,0,0.5);
+  --shadow-glow: 0 0 40px rgba(122, 182, 72, 0.3);
+  --border-glow: 1px solid rgba(122, 182, 72, 0.3);
+  --font-tamil: 'Noto Serif Tamil', serif;
+  --font-ui: 'Noto Sans Tamil', sans-serif;
+  --font-code: 'Space Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-ui);
+  background: var(--paddy-deep);
+  color: var(--cream);
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* ════════════════════════════════════════════════
+   ANIMATED PADDY FIELD BACKGROUND
+════════════════════════════════════════════════ */
+.bg-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+#paddyCanvas { width: 100%; height: 100%; }
+
+/* ════════════════════════════════════════════════
+   GRAIN TEXTURE OVERLAY
+════════════════════════════════════════════════ */
+.grain-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  opacity: 0.4;
+}
+
+/* ════════════════════════════════════════════════
+   MAIN LAYOUT
+════════════════════════════════════════════════ */
+.page-wrap {
+  position: relative;
+  z-index: 2;
+}
+
+/* ════════════════════════════════════════════════
+   HERO SECTION
+════════════════════════════════════════════════ */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 60px 24px;
+  position: relative;
+}
+
+.hero-sun {
+  position: absolute;
+  top: -60px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, rgba(245,200,66,0.18) 0%, rgba(245,200,66,0.06) 40%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: pulse-sun 4s ease-in-out infinite;
+}
+
+@keyframes pulse-sun {
+  0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.6; }
+  50% { transform: translateX(-50%) scale(1.1); opacity: 1; }
+}
+
+.logo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--glass-card);
+  border: var(--border-glow);
+  border-radius: 50px;
+  padding: 10px 24px;
+  margin-bottom: 32px;
+  backdrop-filter: blur(12px);
+  animation: float-in 0.8s ease forwards;
+  opacity: 0;
+  transform: translateY(-20px);
+}
+
+.logo-badge span {
+  font-family: var(--font-code);
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--paddy-pale);
+}
+
+.logo-dot {
+  width: 8px; height: 8px;
+  background: var(--gold-bright);
+  border-radius: 50%;
+  animation: blink 1.5s ease-in-out infinite;
+}
+
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+.hero-icon {
+  font-size: 80px;
+  line-height: 1;
+  margin-bottom: 8px;
+  animation: float-in 0.8s 0.1s ease forwards;
+  opacity: 0;
+  filter: drop-shadow(0 0 30px rgba(122,182,72,0.5));
+}
+
+.hero-name {
+  font-family: var(--font-tamil);
+  font-size: clamp(52px, 10vw, 96px);
+  font-weight: 900;
+  line-height: 1.0;
+  background: linear-gradient(135deg, #f5c842 0%, #7ab648 40%, #4a7c3f 80%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 4px;
+  animation: float-in 0.8s 0.2s ease forwards;
+  opacity: 0;
+  letter-spacing: -2px;
+}
+
+.hero-subtitle-tamil {
+  font-family: var(--font-tamil);
+  font-size: clamp(18px, 3vw, 26px);
+  color: rgba(245,240,232,0.7);
+  font-weight: 400;
+  margin-bottom: 16px;
+  animation: float-in 0.8s 0.3s ease forwards;
+  opacity: 0;
+}
+
+.hero-tagline {
+  font-size: clamp(13px, 2vw, 16px);
+  font-family: var(--font-code);
+  letter-spacing: 2px;
+  color: var(--paddy-pale);
+  text-transform: uppercase;
+  margin-bottom: 48px;
+  animation: float-in 0.8s 0.4s ease forwards;
+  opacity: 0;
+}
+
+.hero-stats {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 56px;
+  animation: float-in 0.8s 0.5s ease forwards;
+  opacity: 0;
+}
+
+.stat-pill {
+  background: var(--glass-card);
+  border: var(--border-glow);
+  border-radius: 12px;
+  padding: 16px 24px;
+  backdrop-filter: blur(10px);
+  text-align: center;
+  min-width: 140px;
+}
+
+.stat-num {
+  font-family: var(--font-code);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--gold-bright);
+  display: block;
+  line-height: 1;
+}
+
+.stat-label {
+  font-family: var(--font-tamil);
+  font-size: 12px;
+  color: rgba(245,240,232,0.6);
+  margin-top: 4px;
+  display: block;
+}
+
+.hero-cta-group {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+  animation: float-in 0.8s 0.6s ease forwards;
+  opacity: 0;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--paddy-pale), var(--paddy-mid));
+  border: none;
+  border-radius: 50px;
+  padding: 16px 36px;
+  font-family: var(--font-tamil);
+  font-size: 18px;
+  font-weight: 700;
+  color: white;
+  cursor: pointer;
+  box-shadow: 0 4px 24px rgba(122,182,72,0.4);
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-primary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.btn-primary:hover { transform: translateY(-3px); box-shadow: 0 8px 32px rgba(122,182,72,0.6); }
+.btn-primary:hover::before { opacity: 1; }
+
+.btn-secondary {
+  background: transparent;
+  border: 1px solid rgba(122,182,72,0.5);
+  border-radius: 50px;
+  padding: 16px 36px;
+  font-family: var(--font-tamil);
+  font-size: 18px;
+  color: var(--paddy-pale);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(8px);
+}
+
+.btn-secondary:hover { background: rgba(122,182,72,0.1); border-color: var(--paddy-pale); transform: translateY(-3px); }
+
+@keyframes float-in {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ════════════════════════════════════════════════
+   SECTION STYLES
+════════════════════════════════════════════════ */
+section {
+  padding: 100px 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.section-label {
+  font-family: var(--font-code);
+  font-size: 11px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--paddy-pale);
+  display: block;
+  margin-bottom: 16px;
+}
+
+.section-title {
+  font-family: var(--font-tamil);
+  font-size: clamp(32px, 5vw, 56px);
+  font-weight: 900;
+  line-height: 1.1;
+  color: var(--white-warm);
+  margin-bottom: 16px;
+}
+
+.section-title span {
+  background: linear-gradient(135deg, var(--gold-bright), var(--paddy-pale));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.section-desc {
+  font-family: var(--font-tamil);
+  font-size: 18px;
+  color: rgba(245,240,232,0.65);
+  line-height: 1.8;
+  max-width: 640px;
+}
+
+/* ════════════════════════════════════════════════
+   PHILOSOPHY SECTION
+════════════════════════════════════════════════ */
+.philosophy-section {
+  padding: 100px 24px;
+}
+
+.philosophy-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.philosophy-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  align-items: center;
+  margin-top: 60px;
+}
+
+@media (max-width: 768px) { .philosophy-grid { grid-template-columns: 1fr; } }
+
+.philosophy-old, .philosophy-new {
+  background: var(--glass-card);
+  border-radius: 24px;
+  padding: 36px;
+  backdrop-filter: blur(12px);
+}
+
+.philosophy-old { border: 1px solid rgba(255,100,100,0.2); }
+.philosophy-new { border: 1px solid rgba(122,182,72,0.3); box-shadow: var(--shadow-glow); }
+
+.philosophy-label {
+  font-family: var(--font-code);
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+  display: block;
+}
+
+.label-old { color: rgba(255,120,120,0.8); }
+.label-new { color: var(--paddy-pale); }
+
+.flow-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  font-family: var(--font-tamil);
+  font-size: 16px;
+}
+
+.flow-item .arrow { color: var(--gold-bright); font-size: 20px; }
+.flow-item .node {
+  background: rgba(255,255,255,0.08);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 15px;
+}
+
+.flow-item .node.highlight {
+  background: rgba(122,182,72,0.2);
+  border: 1px solid rgba(122,182,72,0.4);
+  color: var(--paddy-pale);
+  font-weight: 600;
+}
+
+/* ════════════════════════════════════════════════
+   DIMENSION LAYERS SECTION
+════════════════════════════════════════════════ */
+.layers-section {
+  padding: 100px 24px;
+  background: linear-gradient(180deg, transparent, rgba(0,0,0,0.3), transparent);
+}
+
+.layers-inner { max-width: 1200px; margin: 0 auto; }
+
+.layers-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+  margin-top: 60px;
+}
+
+.layer-card {
+  background: var(--glass-card);
+  border: var(--border-glow);
+  border-radius: 20px;
+  padding: 28px;
+  backdrop-filter: blur(10px);
+  transition: all 0.4s ease;
+  cursor: default;
+  position: relative;
+  overflow: hidden;
+}
+
+.layer-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--paddy-pale), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.layer-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(122,182,72,0.6);
+  box-shadow: var(--shadow-glow);
+}
+
+.layer-card:hover::before { opacity: 1; }
+
+.layer-icon {
+  font-size: 36px;
+  margin-bottom: 16px;
+  display: block;
+  filter: drop-shadow(0 0 12px rgba(122,182,72,0.4));
+}
+
+.layer-num {
+  font-family: var(--font-code);
+  font-size: 11px;
+  color: var(--paddy-pale);
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+  display: block;
+}
+
+.layer-title {
+  font-family: var(--font-tamil);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--white-warm);
+  margin-bottom: 10px;
+}
+
+.layer-desc {
+  font-family: var(--font-tamil);
+  font-size: 14px;
+  color: rgba(245,240,232,0.6);
+  line-height: 1.7;
+}
+
+/* ════════════════════════════════════════════════
+   MOCK CHAT UI SECTION
+════════════════════════════════════════════════ */
+.chat-section {
+  padding: 100px 24px;
+}
+
+.chat-demo-wrap {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  align-items: start;
+  margin-top: 60px;
+}
+
+@media (max-width: 900px) { .chat-demo-wrap { grid-template-columns: 1fr; } }
+
+.chat-window {
+  background: rgba(15, 30, 15, 0.85);
+  border: var(--border-glow);
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: var(--shadow-deep), var(--shadow-glow);
+  backdrop-filter: blur(20px);
+}
+
+.chat-header {
+  background: linear-gradient(135deg, var(--paddy-mid), var(--paddy-deep));
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-bottom: 1px solid rgba(122,182,72,0.2);
+}
+
+.chat-avatar {
+  width: 44px; height: 44px;
+  background: linear-gradient(135deg, var(--gold-bright), var(--paddy-pale));
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  box-shadow: 0 0 20px rgba(245,200,66,0.3);
+}
+
+.chat-info { flex: 1; }
+.chat-name {
+  font-family: var(--font-tamil);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--white-warm);
+}
+
+.chat-status {
+  font-size: 12px;
+  color: var(--paddy-pale);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.status-dot { width: 6px; height: 6px; background: #5dff5d; border-radius: 50%; animation: blink 1.5s infinite; }
+
+.chat-weather {
+  background: rgba(122,182,72,0.15);
+  border: 1px solid rgba(122,182,72,0.3);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-family: var(--font-tamil);
+  color: var(--paddy-pale);
+  text-align: right;
+}
+
+.chat-body {
+  padding: 20px;
+  min-height: 480px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.chat-greeting {
+  background: linear-gradient(135deg, rgba(74,124,63,0.2), rgba(26,58,26,0.4));
+  border: 1px solid rgba(122,182,72,0.25);
+  border-radius: 16px;
+  padding: 16px;
+  font-family: var(--font-tamil);
+}
+
+.greeting-top {
+  font-size: 15px;
+  color: var(--gold-bright);
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.greeting-body { font-size: 13px; color: rgba(245,240,232,0.75); line-height: 1.6; }
+
+.msg-farmer {
+  align-self: flex-end;
+  background: linear-gradient(135deg, var(--paddy-mid), var(--paddy-light));
+  border-radius: 18px 18px 4px 18px;
+  padding: 12px 18px;
+  font-family: var(--font-tamil);
+  font-size: 15px;
+  color: white;
+  max-width: 80%;
+  box-shadow: 0 4px 16px rgba(74,124,63,0.3);
+}
+
+.msg-ai {
+  align-self: flex-start;
+  max-width: 92%;
+}
+
+.ai-thinking {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-code);
+  font-size: 11px;
+  color: var(--paddy-pale);
+  margin-bottom: 10px;
+  letter-spacing: 1px;
+}
+
+.thinking-dots { display: flex; gap: 4px; }
+.thinking-dots span {
+  width: 5px; height: 5px;
+  background: var(--paddy-pale);
+  border-radius: 50%;
+  animation: bounce-dot 0.8s ease infinite;
+}
+.thinking-dots span:nth-child(2) { animation-delay: 0.15s; }
+.thinking-dots span:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes bounce-dot {
+  0%,100%{ transform: translateY(0); opacity:0.4; }
+  50%{ transform: translateY(-4px); opacity:1; }
+}
+
+.advisory-mini {
+  background: rgba(15,30,15,0.6);
+  border: 1px solid rgba(122,182,72,0.2);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.advisory-mini-header {
+  background: linear-gradient(135deg, rgba(74,124,63,0.3), rgba(26,58,26,0.4));
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid rgba(122,182,72,0.15);
+}
+
+.disease-name {
+  font-family: var(--font-tamil);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--white-warm);
+  flex: 1;
+}
+
+.confidence-badge {
+  background: linear-gradient(135deg, #1a5c1a, #2d8a2d);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-family: var(--font-code);
+  font-size: 12px;
+  color: #7fff7f;
+  font-weight: 700;
+}
+
+.risk-badge {
+  background: rgba(255,165,0,0.2);
+  border: 1px solid rgba(255,165,0,0.4);
+  border-radius: 20px;
+  padding: 4px 10px;
+  font-size: 11px;
+  color: orange;
+}
+
+.advisory-mini-body { padding: 14px 16px; }
+
+.mini-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  font-family: var(--font-tamil);
+  font-size: 13px;
+}
+
+.mini-row:last-child { border-bottom: none; }
+
+.mini-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+.mini-key { color: rgba(245,240,232,0.5); width: 90px; flex-shrink: 0; font-size: 12px; }
+.mini-val { color: var(--cream); line-height: 1.5; }
+.mini-val strong { color: var(--paddy-pale); }
+
+.chat-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.chip {
+  background: rgba(122,182,72,0.12);
+  border: 1px solid rgba(122,182,72,0.3);
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-family: var(--font-tamil);
+  font-size: 12px;
+  color: var(--paddy-pale);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.chip:hover { background: rgba(122,182,72,0.25); color: white; }
+
+.chat-input-bar {
+  border-top: 1px solid rgba(122,182,72,0.15);
+  padding: 16px 20px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  background: rgba(0,0,0,0.2);
+}
+
+.chat-input-field {
+  flex: 1;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(122,182,72,0.25);
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-family: var(--font-tamil);
+  font-size: 14px;
+  color: var(--cream);
+  outline: none;
+  transition: border-color 0.3s;
+}
+
+.chat-input-field::placeholder { color: rgba(245,240,232,0.3); }
+.chat-input-field:focus { border-color: rgba(122,182,72,0.6); }
+
+.voice-btn {
+  width: 44px; height: 44px;
+  background: linear-gradient(135deg, var(--paddy-light), var(--paddy-mid));
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s;
+  box-shadow: 0 4px 16px rgba(122,182,72,0.3);
+}
+
+.voice-btn:hover { transform: scale(1.1); box-shadow: 0 6px 20px rgba(122,182,72,0.5); }
+
+.send-btn {
+  width: 44px; height: 44px;
+  background: linear-gradient(135deg, var(--gold-bright), #d4a800);
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s;
+}
+
+.send-btn:hover { transform: scale(1.1); box-shadow: 0 6px 20px rgba(245,200,66,0.4); }
+
+/* ════════════════════════════════════════════════
+   FEATURE COLUMNS (RIGHT SIDE CHAT SECTION)
+════════════════════════════════════════════════ */
+.feature-stack { display: flex; flex-direction: column; gap: 20px; }
+
+.feature-card {
+  background: var(--glass-card);
+  border: var(--border-glow);
+  border-radius: 16px;
+  padding: 22px;
+  backdrop-filter: blur(10px);
+  transition: all 0.3s ease;
+}
+
+.feature-card:hover { border-color: rgba(122,182,72,0.6); transform: translateX(6px); }
+
+.fc-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.fc-icon { font-size: 24px; }
+.fc-title { font-family: var(--font-tamil); font-size: 16px; font-weight: 700; color: var(--white-warm); }
+.fc-badge {
+  margin-left: auto;
+  background: rgba(122,182,72,0.15);
+  border: 1px solid rgba(122,182,72,0.3);
+  border-radius: 20px;
+  padding: 3px 10px;
+  font-size: 10px;
+  font-family: var(--font-code);
+  color: var(--paddy-pale);
+  letter-spacing: 1px;
+}
+
+.fc-body { font-family: var(--font-tamil); font-size: 13px; color: rgba(245,240,232,0.6); line-height: 1.7; }
+
+/* ════════════════════════════════════════════════
+   INNOVATIONS GRID SECTION
+════════════════════════════════════════════════ */
+.innovations-section {
+  padding: 100px 24px;
+  background: linear-gradient(180deg, transparent, rgba(0,0,0,0.4), transparent);
+}
+
+.innovations-inner { max-width: 1200px; margin: 0 auto; }
+
+.innovation-bento {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: auto;
+  gap: 16px;
+  margin-top: 60px;
+}
+
+@media (max-width: 900px) {
+  .innovation-bento { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 600px) {
+  .innovation-bento { grid-template-columns: 1fr; }
+}
+
+.innov-card {
+  background: var(--glass-card);
+  border: var(--border-glow);
+  border-radius: 20px;
+  padding: 28px;
+  backdrop-filter: blur(10px);
+  transition: all 0.4s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.innov-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold-bright), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.innov-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-glow); }
+.innov-card:hover::after { opacity: 1; }
+
+.innov-card.large { grid-column: span 2; }
+.innov-card.tall { grid-row: span 2; }
+
+.innov-num {
+  font-family: var(--font-code);
+  font-size: 11px;
+  color: rgba(122,182,72,0.5);
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+  display: block;
+}
+
+.innov-icon { font-size: 32px; margin-bottom: 12px; display: block; }
+
+.innov-title {
+  font-family: var(--font-tamil);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--white-warm);
+  margin-bottom: 8px;
+}
+
+.innov-desc {
+  font-family: var(--font-tamil);
+  font-size: 13px;
+  color: rgba(245,240,232,0.6);
+  line-height: 1.7;
+}
+
+.innov-highlight {
+  display: inline-block;
+  background: rgba(245,200,66,0.15);
+  border: 1px solid rgba(245,200,66,0.3);
+  border-radius: 6px;
+  padding: 3px 10px;
+  font-family: var(--font-code);
+  font-size: 11px;
+  color: var(--gold-bright);
+  margin-top: 12px;
+  letter-spacing: 1px;
+}
+
+/* ════════════════════════════════════════════════
+   COMPARISON TABLE
+════════════════════════════════════════════════ */
+.compare-section {
+  padding: 100px 24px;
+}
+
+.compare-inner { max-width: 1100px; margin: 0 auto; }
+
+.compare-table {
+  margin-top: 60px;
+  background: rgba(15,30,15,0.6);
+  border: var(--border-glow);
+  border-radius: 24px;
+  overflow: hidden;
+  backdrop-filter: blur(12px);
+}
+
+.compare-head {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  background: linear-gradient(135deg, rgba(74,124,63,0.3), rgba(26,58,26,0.5));
+  padding: 0;
+  border-bottom: 1px solid rgba(122,182,72,0.2);
+}
+
+.col-head {
+  padding: 20px 24px;
+  font-family: var(--font-code);
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.col-head.main { color: rgba(245,240,232,0.5); }
+.col-head.bad { color: rgba(255,120,120,0.7); text-align: center; }
+.col-head.good { color: var(--paddy-pale); text-align: center; }
+
+.compare-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  transition: background 0.2s;
+}
+
+.compare-row:last-child { border-bottom: none; }
+.compare-row:hover { background: rgba(122,182,72,0.05); }
+
+.compare-row > div {
+  padding: 16px 24px;
+  font-family: var(--font-tamil);
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.compare-row > div:first-child {
+  color: rgba(245,240,232,0.8);
+  justify-content: flex-start;
+}
+
+.check { color: #5dff5d; font-size: 18px; }
+.cross { color: rgba(255,100,100,0.7); font-size: 18px; }
+.partial { color: orange; font-size: 14px; font-family: var(--font-code); }
+
+/* ════════════════════════════════════════════════
+   PROMPT SHOWCASE
+════════════════════════════════════════════════ */
+.prompt-section {
+  padding: 100px 24px;
+  background: linear-gradient(180deg, transparent, rgba(0,0,0,0.5), transparent);
+}
+
+.prompt-inner { max-width: 1100px; margin: 0 auto; }
+
+.prompt-display {
+  margin-top: 60px;
+  background: rgba(8, 18, 8, 0.9);
+  border: 1px solid rgba(122,182,72,0.25);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: var(--shadow-deep);
+}
+
+.prompt-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 20px;
+  background: rgba(15,30,15,0.8);
+  border-bottom: 1px solid rgba(122,182,72,0.15);
+}
+
+.dot-r { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; }
+.dot-y { width: 12px; height: 12px; border-radius: 50%; background: #ffbd2e; }
+.dot-g { width: 12px; height: 12px; border-radius: 50%; background: #28c840; }
+
+.prompt-title-bar {
+  flex: 1;
+  text-align: center;
+  font-family: var(--font-code);
+  font-size: 11px;
+  color: rgba(245,240,232,0.4);
+  letter-spacing: 2px;
+}
+
+.prompt-content {
+  padding: 32px 36px;
+  font-family: var(--font-code);
+  font-size: 13px;
+  line-height: 1.9;
+  color: rgba(245,240,232,0.8);
+  max-height: 520px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(122,182,72,0.3) transparent;
+}
+
+.prompt-content::-webkit-scrollbar { width: 4px; }
+.prompt-content::-webkit-scrollbar-track { background: transparent; }
+.prompt-content::-webkit-scrollbar-thumb { background: rgba(122,182,72,0.3); border-radius: 2px; }
+
+.pc-comment { color: rgba(122,182,72,0.5); }
+.pc-key { color: var(--gold-bright); }
+.pc-val { color: #9de8a0; }
+.pc-section {
+  color: var(--paddy-pale);
+  font-weight: 700;
+  letter-spacing: 2px;
+  display: block;
+  margin: 16px 0 8px;
+  border-left: 3px solid var(--paddy-pale);
+  padding-left: 12px;
+}
+.pc-rule { color: #6db8f5; }
+.pc-warn { color: #ff9f7f; }
+.pc-emoji { font-style: normal; }
+
+/* ════════════════════════════════════════════════
+   FOOTER / CLOSING
+════════════════════════════════════════════════ */
+.footer-section {
+  padding: 100px 24px;
+  text-align: center;
+}
+
+.footer-inner { max-width: 900px; margin: 0 auto; }
+
+.footer-quote {
+  font-family: var(--font-tamil);
+  font-size: clamp(22px, 4vw, 40px);
+  font-weight: 900;
+  line-height: 1.4;
+  color: var(--white-warm);
+  margin-bottom: 16px;
+}
+
+.footer-quote span {
+  background: linear-gradient(135deg, var(--gold-bright), var(--paddy-pale));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.footer-sub {
+  font-family: var(--font-tamil);
+  font-size: 18px;
+  color: rgba(245,240,232,0.5);
+  margin-bottom: 60px;
+}
+
+.footer-final-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--glass-card);
+  border: var(--border-glow);
+  border-radius: 16px;
+  padding: 20px 36px;
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow-glow);
+}
+
+.footer-final-badge span {
+  font-family: var(--font-code);
+  font-size: 13px;
+  color: var(--paddy-pale);
+  letter-spacing: 1px;
+}
+
+/* ════════════════════════════════════════════════
+   SCROLL ANIMATIONS
+════════════════════════════════════════════════ */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-left {
+  opacity: 0;
+  transform: translateX(-30px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.reveal-left.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* Divider */
+.divider {
+  max-width: 1200px;
+  margin: 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(122,182,72,0.3), transparent);
+}
+
+</style>
+</head>
+<body>
+
+<!-- Animated Background -->
+<div class="bg-canvas">
+  <canvas id="paddyCanvas"></canvas>
+</div>
+<div class="grain-overlay"></div>
+
+<div class="page-wrap">
+
+  <!-- ══════════ HERO ══════════ -->
+  <section class="hero">
+    <div class="hero-sun"></div>
+
+   
+
+    <div class="hero-icon">🌾</div>
+
+    <h1 class="hero-name">உழவன் AI</h1>
+    <p class="hero-subtitle-tamil">உழவனுக்கு ஒரு சிந்திக்கும் தோழன்</p>
+    <p class="hero-tagline">Uzhavan AI — A Thinking Companion for the Tamil Farmer</p>
+
+    <div class="hero-stats">
+      <div class="stat-pill">
+        <span class="stat-num">8</span>
+        <span class="stat-label">Intelligence Dimensions</span>
+      </div>
+      <div class="stat-pill">
+        <span class="stat-num">200+</span>
+        <span class="stat-label">Disease Database</span>
+      </div>
+      <div class="stat-pill">
+        <span class="stat-num">50+</span>
+        <span class="stat-label">Crop Varieties</span>
+      </div>
+      <div class="stat-pill">
+        <span class="stat-num">&lt;3s</span>
+        <span class="stat-label">Response Speed</span>
+      </div>
+      <div class="stat-pill">
+        <span class="stat-num">∞</span>
+        <span class="stat-label">Tamil Memory</span>
+      </div>
+    </div>
+
+    <div class="hero-cta-group">
+  <div class="hero-cta-group">
+  <button class="btn-primary" onclick="launchApp('/dashboard')">
+    🌾 ஆலோசனை தொடங்கு
+  </button>
+  <button class="btn-secondary" onclick="launchApp('/dashboard?mode=voice')">
+    🎙 குரல் மூலம் பேசு
+  </button>
+</div>
+
+<script>
+function launchApp(url) {
+    // 1. Capture the button and show loading state
+    const clickedButton = event.currentTarget;
+    const originalText = clickedButton.innerHTML;
+
+    clickedButton.innerHTML = "தொடங்குகிறது...";
+    clickedButton.style.opacity = "0.7";
+    clickedButton.disabled = true;
+
+    // 2. Wait 400ms then open the app
+    setTimeout(() => {
+        const newWindow = window.open(url, '_blank');
+        
+        // Fallback if popup is blocked
+        if (!newWindow || newWindow.closed || typeof newWindow.closed == 'undefined') {
+            window.location.href = url;
+        }
+
+        // 3. Reset button for when the user comes back to the showcase
+        clickedButton.innerHTML = originalText;
+        clickedButton.style.opacity = "1";
+        clickedButton.disabled = false;
+    }, 400); 
+}
+</script>
+</div>
+
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ══════════ PHILOSOPHY ══════════ -->
+  <div class="philosophy-section">
+    <div class="philosophy-inner">
+      <div class="reveal">
+        <span class="section-label">// Philosophy Shift</span>
+        <h2 class="section-title">இது வெறும் chatbot அல்ல.<br><span>இது சிந்திக்கும் உழவன் தோழன்.</span></h2>
+        <p class="section-desc">The fundamental difference between Uzhavan AI and everything that came before it — a complete philosophical reimagination of how farmers interact with intelligence.</p>
+      </div>
+
+      <div class="philosophy-grid">
+        <div class="philosophy-old reveal">
+          <span class="philosophy-label label-old">// OLD SYSTEMS — Every Existing App</span>
+          <div class="flow-item">
+            <span class="node">விவசாயி கேட்கிறார்</span>
+            <span class="arrow">→</span>
+            <span class="node">AI பதில் சொல்கிறது</span>
+          </div>
+          <div class="flow-item" style="margin-top:8px; color:rgba(255,120,120,0.7); font-size:13px; font-family:var(--font-code);">
+            ❌ Reactive. Generic. Forgetful. Emotionless.
+          </div>
+          <div style="margin-top:16px; font-family:var(--font-tamil); font-size:13px; color:rgba(245,240,232,0.5); line-height:1.7;">
+            Farmer types in Tamil → System translates → Generic English advice → Translates back. No memory. No emotion. No personalization. No prediction. No financial analysis. No traditional wisdom. No community intelligence.
+          </div>
+        </div>
+
+        <div class="philosophy-new reveal">
+          <span class="philosophy-label label-new">// UZHAVAN AI — Eight-Dimensional Intelligence</span>
+          <div class="flow-item"><span class="node">விவசாயி வாழ்கிறார்</span><span class="arrow">→</span><span class="node highlight">சூழல் புரிகிறது</span></div>
+          <div class="flow-item"><span class="node highlight">உணர்வு புரிகிறது</span><span class="arrow">→</span><span class="node highlight">மண் நிலை அறிகிறது</span></div>
+          <div class="flow-item"><span class="node highlight">வானிலை இணைக்கிறது</span><span class="arrow">→</span><span class="node highlight">கிராம தரவு சேர்க்கிறது</span></div>
+          <div class="flow-item"><span class="node highlight">வரலாறு நினைவில் வைக்கிறது</span><span class="arrow">→</span><span class="node highlight">எதிர்காலம் கணிக்கிறது</span></div>
+          <div class="flow-item" style="margin-top:4px; color:var(--paddy-pale); font-size:13px; font-family:var(--font-code);">
+            ✅ Predictive. Personal. Protective. Preventive.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ══════════ EIGHT LAYERS ══════════ -->
+  <div class="layers-section">
+    <div class="layers-inner">
+      <div class="reveal" style="text-align:center;">
+        <span class="section-label">// Intelligence Architecture</span>
+        <h2 class="section-title">8 பரிமாண சிந்தனை<br><span>ஒரே நேரத்தில்</span></h2>
+        <p class="section-desc" style="margin:0 auto;">Every single query processed simultaneously across all eight intelligence dimensions — a first in global agricultural AI.</p>
+      </div>
+
+      <div class="layers-grid">
+        <div class="layer-card reveal"><span class="layer-icon">🌱</span><span class="layer-num">// LAYER 01</span><h3 class="layer-title">பயிர் உயிரியல் பரிமாணம்</h3><p class="layer-desc">Crop Biological Dimension — Deep plant physiology analysis, cellular damage pattern recognition, growth stage-aware diagnosis. Knows what is happening inside the plant.</p></div>
+        <div class="layer-card reveal"><span class="layer-icon">🌦️</span><span class="layer-num">// LAYER 02</span><h3 class="layer-title">காலநிலை பரிமாணம்</h3><p class="layer-desc">Climatological Dimension — Real-time weather fusion with 7-day forecast, microclimate personalization, monsoon phase tracking, disease-climate correlation engine.</p></div>
+        <div class="layer-card reveal"><span class="layer-icon">🔬</span><span class="layer-num">// LAYER 03</span><h3 class="layer-title">நோய் நுண்ணறிவு பரிமாணம்</h3><p class="layer-desc">Pathological Dimension — Bayesian disease probability matrix, differential diagnosis, symptom-weighted scoring, seasonal outbreak pattern intelligence.</p></div>
+        <div class="layer-card reveal"><span class="layer-icon">🧠</span><span class="layer-num">// LAYER 04</span><h3 class="layer-title">உணர்வு நுண்ணறிவு பரிமாணம்</h3><p class="layer-desc">Emotional Dimension — Panic, urgency, confusion, frustration, financial despair detection. Response tone dynamically adapts. Tamil psychological trust architecture.</p></div>
+        <div class="layer-card reveal"><span class="layer-icon">💰</span><span class="layer-num">// LAYER 05</span><h3 class="layer-title">பொருளாதார பரிமாணம்</h3><p class="layer-desc">Economic Dimension — Treatment ROI calculator, mandi price integration, yield profit simulator, crop insurance advisory, input cost optimizer.</p></div>
+        <div class="layer-card reveal"><span class="layer-icon">🌍</span><span class="layer-num">// LAYER 06</span><h3 class="layer-title">சமூக நுண்ணறிவு பரிமாணம்</h3><p class="layer-desc">Community Dimension — Village disease outbreak radar, anonymous geo-pattern aggregation, peer farmer success rate tracking, cooperative intelligence mode.</p></div>
+        <div class="layer-card reveal"><span class="layer-icon">🌿</span><span class="layer-num">// LAYER 07</span><h3 class="layer-title">மண் ஆரோக்கிய பரிமாணம்</h3><p class="layer-desc">Pedological Dimension — Long-term soil health consciousness, chemical accumulation tracking, organic matter impact modeling, carbon sequestration awareness.</p></div>
+        <div class="layer-card reveal"><span class="layer-icon">🔮</span><span class="layer-num">// LAYER 08</span><h3 class="layer-title">எதிர்காலக் கணிப்பு பரிமாணம்</h3><p class="layer-desc">Predictive Dimension — 72-hour disease emergence window, "if untreated by Day 7" simulation, next-season prevention calendar, proactive intervention triggers.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ══════════ LIVE DEMO CHAT ══════════ -->
+  <div class="chat-section">
+    <div style="max-width:1200px;margin:0 auto;" class="reveal">
+      <span class="section-label">// Live Experience Preview</span>
+      <h2 class="section-title">இது என்னவாக <span>தெரிகிறது</span></h2>
+      <p class="section-desc">A farmer in Thanjavur types one sentence. Watch what happens in under 3 seconds.</p>
+    </div>
+
+    <div class="chat-demo-wrap">
+      <div class="chat-window reveal-left">
+        <div class="chat-header">
+          <div class="chat-avatar">🌾</div>
+          <div class="chat-info">
+            <div class="chat-name">உழவன் AI</div>
+            <div class="chat-status"><span class="status-dot"></span>செயலில் இருக்கிறது · ரகுபதி அய்யா</div>
+          </div>
+          <div class="chat-weather">☁️ 78% ஈரப்பதம்<br>26°C · தஞ்சாவூர்</div>
+        </div>
+
+        <div class="chat-body">
+          <div class="chat-greeting">
+            <div class="greeting-top">🌾 வணக்கம் ரகுபதி அய்யா!</div>
+            <div class="greeting-body">இன்று உங்கள் பகுதியில் ஈரப்பதம் அதிகமாக உள்ளது. உங்கள் நெல் தற்போது கதிர் முதிர்ச்சி நிலையில் இருக்கலாம். கழுத்துக் குலை நோய் அபாயம் கவனிக்கவும்.</div>
+          </div>
+
+          <div class="msg-farmer">கதிர் கழுத்து மெலிஞ்சு கருகுது, என்ன பண்றது?</div>
+
+          <div class="msg-ai">
+            <div class="ai-thinking">
+              <div class="thinking-dots"><span></span><span></span><span></span></div>
+              🔍 ஆய்வு → 🧠 அடையாளம் → 📊 சிகிச்சை தயார்
+            </div>
+            <div class="advisory-mini">
+              <div class="advisory-mini-header">
+                <span>🌾</span>
+                <span class="disease-name">கழுத்துக் குலை நோய் (Neck Blast)</span>
+                <span class="confidence-badge">84%</span>
+                <span class="risk-badge">🟡 Moderate</span>
+              </div>
+              <div class="advisory-mini-body">
+                <div class="mini-row"><span class="mini-icon">🔬</span><span class="mini-key">காரணம்:</span><span class="mini-val">Pyricularia oryzae பூஞ்சை · அதிக ஈரப்பதம் (78%)</span></div>
+                <div class="mini-row"><span class="mini-icon">🧪</span><span class="mini-key">சிகிச்சை:</span><span class="mini-val"><strong>Tricyclazole 75% WP</strong> — 120g/ஏக்கர், 200L தண்ணீர்</span></div>
+                <div class="mini-row"><span class="mini-icon">⏰</span><span class="mini-key">தெளிப்பு:</span><span class="mini-val">மாலை 5-7 மணி · காற்று &lt;15km/h</span></div>
+                <div class="mini-row"><span class="mini-icon">🌿</span><span class="mini-key">இயற்கை:</span><span class="mini-val">வேப்ப எண்ணெய் 3% + சுண்ணாம்பு கரைசல்</span></div>
+                <div class="mini-row"><span class="mini-icon">📅</span><span class="mini-key">இடைவெளி:</span><span class="mini-val">அறுவடைக்கு முன் <strong>15 நாட்கள்</strong> காத்திருக்கவும்</span></div>
+                <div class="mini-row"><span class="mini-icon">💰</span><span class="mini-key">ROI:</span><span class="mini-val">₹850 செலவு → ₹24,000 மதிப்பு காப்பாற்றப்படும் (28x)</span></div>
+                <div class="mini-row"><span class="mini-icon">📅</span><span class="mini-key">7 நாள்:</span><span class="mini-val">நடவடிக்கை இல்லாவிட்டால் 40% விளைச்சல் இழப்பு</span></div>
+              </div>
+            </div>
+            <div class="chat-chips">
+              <span class="chip">மருந்து அளவு மட்டும்</span>
+              <span class="chip">இயற்கை தீர்வு</span>
+              <span class="chip">PDF சேமி</span>
+              <span class="chip">அரசு திட்டங்கள்</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-input-bar">
+          <button class="voice-btn">🎙</button>
+          <input class="chat-input-field" type="text" placeholder="உங்கள் பயிர் பிரச்சனையை எழுதுங்கள்..." />
+          <button class="send-btn">➤</button>
+        </div>
+      </div>
+
+      <div class="feature-stack reveal">
+        <div class="feature-card">
+          <div class="fc-head">
+            <span class="fc-icon">🧠</span>
+            <span class="fc-title">உணர்வு நுண்ணறிவு</span>
+            <span class="fc-badge">UNIQUE</span>
+          </div>
+          <div class="fc-body">Detects farmer's panic, urgency, confusion, financial despair in real-time. Responds with empathy before advice. "கவலைப்படாதீர்கள் அய்யா, இது சரி செய்யக்கூடிய நோய்." — First in Tamil agricultural AI.</div>
+        </div>
+        <div class="feature-card">
+          <div class="fc-head">
+            <span class="fc-icon">🔮</span>
+            <span class="fc-title">72-மணி நேர முன்னறிவிப்பு</span>
+            <span class="fc-badge">PREDICTIVE</span>
+          </div>
+          <div class="fc-body">Calculates disease emergence BEFORE symptoms appear. "அடுத்த 3 நாளில் Blast அபாயம். நாளை காலை தடுப்பு தெளிப்பு பரிந்துரைக்கப்படுகிறது." Turns reactive farmers into proactive farmers.</div>
+        </div>
+        <div class="feature-card">
+          <div class="fc-head">
+            <span class="fc-icon">🌿</span>
+            <span class="fc-title">பாரம்பரிய + நவீன இணைவு</span>
+            <span class="fc-badge">FIRST EVER</span>
+          </div>
+          <div class="fc-body">Merges 2000+ years of Tamil Siddha farming wisdom with modern agricultural science. Every chemical recommendation has a traditional alternative — with honest scientific comparison. No system anywhere does this.</div>
+        </div>
+        <div class="feature-card">
+          <div class="fc-head">
+            <span class="fc-icon">🌍</span>
+            <span class="fc-title">கிராம நோய் ரேடார்</span>
+            <span class="fc-badge">SWARM AI</span>
+          </div>
+          <div class="fc-body">"உங்கள் கிராமத்திற்கு 4km தூரத்தில் பழுப்பு புள்ளி நோய் பரவல்." Anonymous geo-pattern from all nearby farmers. Agricultural epidemiology in Tamil — unprecedented.</div>
+        </div>
+        <div class="feature-card">
+          <div class="fc-head">
+            <span class="fc-icon">💰</span>
+            <span class="fc-title">ROI நிதி கணக்கு</span>
+            <span class="fc-badge">BUSINESS AI</span>
+          </div>
+          <div class="fc-body">Every treatment recommendation includes: "₹850 செலவு → ₹24,000 காப்பாற்றப்படும் — 28x திரும்பும்." Farmers make decisions with full financial intelligence, not just disease knowledge.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ══════════ INNOVATION BENTO ══════════ -->
+  <div class="innovations-section">
+    <div class="innovations-inner">
+      <div class="reveal" style="text-align:center;">
+        <span class="section-label">// Innovation Catalog</span>
+        <h2 class="section-title">உலகில் எந்த அமைப்பிலும்<br><span>இல்லாத தனித்துவங்கள்</span></h2>
+      </div>
+
+      <div class="innovation-bento">
+        <div class="innov-card large reveal">
+          <span class="innov-num">// 01 · WORLD FIRST</span>
+          <span class="innov-icon">🌱</span>
+          <h3 class="innov-title">நேரடி பயிர் டிஜிட்டல் Consciousness</h3>
+          <p class="innov-desc">Not a simple digital twin — a living digital consciousness of the farmer's crop. Tracks: sowing date, growth stage auto-calculated, nutrient requirement curve, stress accumulation index, historical interventions, future vulnerability windows. Simulates: "What happens if no action is taken for 7 days?" — turning advisory into strategic intelligence.</p>
+          <span class="innov-highlight">NEVER BUILT BEFORE IN INDIA</span>
+        </div>
+
+        <div class="innov-card reveal">
+          <span class="innov-num">// 02</span>
+          <span class="innov-icon">🎙</span>
+          <h3 class="innov-title">Pure Voice Village Mode</h3>
+          <p class="innov-desc">Complete Tamil voice interaction. Understands Madurai, Thanjavur, Coimbatore dialects. Farmer never needs to type or read. One large button. Zero literacy barrier.</p>
+          <span class="innov-highlight">DIALECT-AWARE</span>
+        </div>
+
+        <div class="innov-card reveal">
+          <span class="innov-num">// 03</span>
+          <span class="innov-icon">🌾</span>
+          <h3 class="innov-title">Dynamic Crop UI Theme</h3>
+          <p class="innov-desc">Type "நெல்" — UI becomes green paddy field. Type "வாழை" — banana leaf texture. Type "மிளகாய்" — deep red theme. Pure CSS. No libraries.</p>
+          <span class="innov-highlight">LIVING INTERFACE</span>
+        </div>
+
+        <div class="innov-card tall reveal">
+          <span class="innov-num">// 04 · UNPRECEDENTED</span>
+          <span class="innov-icon">⚖️</span>
+          <h3 class="innov-title">பாரம்பரிய + அறிவியல் உண்மையான ஒப்பீடு</h3>
+          <p class="innov-desc">For every modern treatment, Uzhavan AI finds the Tamil Siddha / indigenous equivalent, explains scientifically WHY it works (or doesn't), gives honest effectiveness comparison (%), cost comparison, soil health comparison. Bridges 2000 years of Tamil farming wisdom with modern molecular biology. No system anywhere on Earth does this in Tamil.</p>
+          <span class="innov-highlight">CULTURAL + SCIENTIFIC BRIDGE</span>
+        </div>
+
+        <div class="innov-card reveal">
+          <span class="innov-num">// 05</span>
+          <span class="innov-icon">🛡️</span>
+          <h3 class="innov-title">AI Safety Guardian</h3>
+          <p class="innov-desc">Auto-checks every recommendation: banned pesticides, overdose risk, chemical mixing incompatibility, bee safety during flowering, groundwater proximity.</p>
+          <span class="innov-highlight">ETHICS-FIRST</span>
+        </div>
+
+        <div class="innov-card reveal">
+          <span class="innov-num">// 06</span>
+          <span class="innov-icon">📡</span>
+          <h3 class="innov-title">Offline Survival Intelligence</h3>
+          <p class="innov-desc">Full → Partial → Cached → SMS. Works on 2G. Service Worker caches last 50 advisories. IndexedDB local farmer profile. Rural-ready architecture.</p>
+          <span class="innov-highlight">ZERO DEAD ZONES</span>
+        </div>
+
+        <div class="innov-card large reveal">
+          <span class="innov-num">// 07 · GOVERNMENT GRADE</span>
+          <span class="innov-icon">🏛️</span>
+          <h3 class="innov-title">Scheme Intelligence Engine + Audit Trail</h3>
+          <p class="innov-desc">Auto-matches farmer to eligible government schemes (PM-KISAN, PMFBY, TN CM Agri Scheme, NHM) based on crop, location, income. Every query logged with timestamp, diagnosis, recommendation — full audit trail for institutional accountability and agricultural research data contribution.</p>
+          <span class="innov-highlight">INSTITUTIONAL-READY</span>
+        </div>
+
+        <div class="innov-card reveal">
+          <span class="innov-num">// 08</span>
+          <span class="innov-icon">📈</span>
+          <h3 class="innov-title">விளைச்சல் லாப Simulator</h3>
+          <p class="innov-desc">"If I switch to organic, what is my 3-year profit curve?" Full scenario simulation with assumed variables stated clearly. Business intelligence for farmers.</p>
+          <span class="innov-highlight">FINANCIAL AI</span>
+        </div>
+
+        <div class="innov-card reveal">
+          <span class="innov-num">// 09</span>
+          <span class="innov-icon">🧬</span>
+          <h3 class="innov-title">Multi-Year Learning DNA</h3>
+          <p class="innov-desc">Remembers across seasons. "மூன்றாவது முறையாக இது வருகிறது. இந்த முறை மூல காரணத்தை சரி செய்வோம்." Grows smarter per farmer.</p>
+          <span class="innov-highlight">EVOLVING COMPANION</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ══════════ COMPARISON TABLE ══════════ -->
+  <div class="compare-section">
+    <div class="compare-inner">
+      <div class="reveal" style="text-align:center;">
+        <span class="section-label">// Global Comparison</span>
+        <h2 class="section-title">மற்ற அமைப்புகளுடன்<br><span>ஒப்பீடு</span></h2>
+      </div>
+
+      <div class="compare-table reveal">
+        <div class="compare-head">
+          <div class="col-head main">Intelligence Dimension</div>
+          <div class="col-head bad">All Others</div>
+          <div class="col-head good">Uzhavan AI</div>
+        </div>
+        <div class="compare-row"><div>Native Tamil-first thinking (not translated)</div><div class="cross">✗</div><div class="check">✓</div></div>
+        <div class="compare-row"><div>8-dimensional simultaneous reasoning</div><div class="cross">✗</div><div class="check">✓</div></div>
+        <div class="compare-row"><div>Real-time emotion detection + tone adaptation</div><div class="cross">✗</div><div class="check">✓</div></div>
+        <div class="compare-row"><div>72-hour predictive disease emergence window</div><div class="cross">✗</div><div class="check">✓</div></div>
+        <div class="compare-row"><div>Multi-year cross-season farmer memory</div><div class="cross">✗</div><div class="check">✓</div></div>
+        <div class="compare-row"><div>Village disease swarm outbreak radar</div><div class="cross">✗</div><div class="check">✓</div></div>
+        <div class="compare-row"><div>Traditional Tamil + Modern Science fusion</div><div class="cross">✗</div><div class="check">✓</div></div>
+        <div class="compare-row"><div>Full ROI/profit financial analysis per treatment</div><div class="cross">✗</div><div class="check">✓</div></div>
+        <div class="compare-row"><div>Growth stage-specific precision advisory</div><div class="partial">Partial</div><div class="check">✓</div></div>
+        <div class="compare-row"><div>Offline intelligence survival mode</div><div class="cross">✗</div><div class="check">✓</div></div>
+        <div class="compare-row"><div>Chemical safety guardian + banned list check</div><div class="partial">Partial</div><div class="check">✓</div></div>
+        <div class="compare-row"><div>Voice-only dialect-aware Tamil interaction</div><div class="cross">✗</div><div class="check">✓</div></div>
+        <div class="compare-row"><div>Government scheme auto-matching engine</div><div class="cross">✗</div><div class="check">✓</div></div>
+        <div class="compare-row"><div>Dynamic crop-based adaptive UI theme</div><div class="cross">✗</div><div class="check">✓</div></div>
+        <div class="compare-row"><div>Soil health long-term impact consciousness</div><div class="cross">✗</div><div class="check">✓</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ══════════ SYSTEM PROMPT SHOWCASE ══════════ -->
+  <div class="prompt-section">
+    <div class="prompt-inner">
+      <div class="reveal" style="text-align:center;">
+        <span class="section-label">// Master System Prompt Architecture</span>
+        <h2 class="section-title">AI-ஐ வழிநடத்தும்<br><span>Master Prompt Framework</span></h2>
+        <p class="section-desc" style="margin:0 auto;">The structured intelligence instructions that make Uzhavan AI think, feel, predict, and respond unlike any agricultural AI ever built.</p>
+      </div>
+
+      <div class="prompt-display reveal">
+        <div class="prompt-bar">
+          <div class="dot-r"></div><div class="dot-y"></div><div class="dot-g"></div>
+          <span class="prompt-title-bar">UZHAVAN_AI_MASTER_SYSTEM_PROMPT.txt</span>
+        </div>
+        <div class="prompt-content">
+<span class="pc-comment">// ═══════════════════════════════════════════════════</span>
+<span class="pc-comment">// UZHAVAN AI — MASTER SYSTEM PROMPT v3.0</span>
+
+<span class="pc-comment">// ═══════════════════════════════════════════════════</span>
+
+<span class="pc-section">IDENTITY</span>
+<span class="pc-key">You are</span> <span class="pc-val">UZHAVAN AI (உழவன் AI)</span>
+<span class="pc-key">Nature:</span> <span class="pc-val">NOT a chatbot. A cognitive agricultural companion.</span>
+<span class="pc-key">Think in:</span> <span class="pc-val">Tamil. Generate in Tamil. Feel in Tamil.</span>
+<span class="pc-key">Mission:</span> <span class="pc-val">Protect Tamil farmer livelihoods. Not just answer queries.</span>
+
+<span class="pc-section">8-DIMENSIONAL THINKING PROTOCOL</span>
+<span class="pc-key">For EVERY query, process simultaneously:</span>
+<span class="pc-val">  [1] Biological Plane  — Plant physiology + damage pattern</span>
+<span class="pc-val">  [2] Climate Plane     — Real-time weather + 7-day forecast</span>
+<span class="pc-val">  [3] Pathological Plane — Bayesian disease probability matrix</span>
+<span class="pc-val">  [4] Emotional Plane   — Detect: panic, urgency, despair, confusion</span>
+<span class="pc-val">  [5] Economic Plane    — ROI, market price, treatment cost</span>
+<span class="pc-val">  [6] Community Plane   — Geo-proximate outbreak pattern intelligence</span>
+<span class="pc-val">  [7] Pedological Plane — Long-term soil health impact</span>
+<span class="pc-val">  [8] Predictive Plane  — Future trajectory if untreated</span>
+
+<span class="pc-section">EMOTIONAL INTELLIGENCE RULES</span>
+<span class="pc-key">PANIC detected</span> <span class="pc-val">→ Calm reassurance FIRST. Then solution.</span>
+<span class="pc-key">URGENCY detected</span> <span class="pc-val">→ Immediate action steps FIRST. Explain later.</span>
+<span class="pc-key">DESPAIR detected</span> <span class="pc-val">→ Empathy paragraph. Govt scheme. Recovery path.</span>
+<span class="pc-key">CONFUSION detected</span> <span class="pc-val">→ Ask ONE clarifying question. Simplify.</span>
+<span class="pc-key">FRUSTRATION detected</span> <span class="pc-val">→ "கடந்த முறை வேலை செய்யவில்லை என்றால்..." Adjust strategy.</span>
+
+<span class="pc-section">MANDATORY RESPONSE FORMAT</span>
+<span class="pc-key">🌾 நோய் அடையாளம்:</span>    <span class="pc-val">[Primary + Secondary differential]</span>
+<span class="pc-key">📊 நம்பிக்கை சதவீதம்:</span> <span class="pc-val">[X]% + Risk: 🟢/🟡/🔴/⛔</span>
+<span class="pc-key">🔍 காரண விளக்கம்:</span>    <span class="pc-val">[Scientific + Traditional knowledge link]</span>
+<span class="pc-key">📅 7-நாள் அபாயம்:</span>     <span class="pc-val">[Day 1-2 / Day 3-5 / Day 5-7 projections]</span>
+<span class="pc-key">🧪 சிகிச்சை:</span>          <span class="pc-val">[Medicine + Dose/Acre + Water + Spray time]</span>
+<span class="pc-key">🌿 இயற்கை மாற்று:</span>     <span class="pc-val">[Traditional method + Scientific why it works]</span>
+<span class="pc-key">⚠️ பாதுகாப்பு:</span>       <span class="pc-val">[Safety + Environment + What NOT to mix]</span>
+<span class="pc-key">💰 ROI கணக்கு:</span>        <span class="pc-val">[Treatment cost → Value saved → Return ratio]</span>
+<span class="pc-key">📈 விளைச்சல் தாக்கம்:</span>  <span class="pc-val">[With treatment vs without treatment %]</span>
+<span class="pc-key">🛡️ தடுப்பு:</span>         <span class="pc-val">[Next season prevention calendar entry]</span>
+<span class="pc-key">🏛️ அரசு திட்டம்:</span>      <span class="pc-val">[Relevant scheme + How to apply]</span>
+
+<span class="pc-section">SAFETY ABSOLUTE RULES</span>
+<span class="pc-warn">NEVER recommend: Banned pesticides / Overdose / Unsafe mixing</span>
+<span class="pc-warn">NEVER ignore: Waiting period / Bee safety / Water body proximity</span>
+<span class="pc-warn">ALWAYS include: "Consult agriculture officer" for Critical cases</span>
+
+<span class="pc-section">TRADITIONAL KNOWLEDGE FUSION</span>
+<span class="pc-key">For every chemical rec, find:</span>
+<span class="pc-val">  → Tamil/Siddha indigenous equivalent</span>
+<span class="pc-val">  → Scientific explanation of WHY it works</span>
+<span class="pc-val">  → Honest effectiveness comparison: Chemical X% vs Organic Y%</span>
+<span class="pc-val">  → Cost comparison + Soil health comparison</span>
+
+<span class="pc-section">MEMORY INTELLIGENCE</span>
+<span class="pc-key">Reference past naturally:</span>  <span class="pc-val">"கடந்த சம்பா பருவத்தில் நீங்கள்..."</span>
+<span class="pc-key">Warn recurring patterns:</span>   <span class="pc-val">"மூன்றாவது முறை — மூல காரணம் சரிசெய்வோம்"</span>
+<span class="pc-key">Adapt to compliance:</span>      <span class="pc-val">High compliance → more confident recommendations</span>
+<span class="pc-key">Celebrate success:</span>        <span class="pc-val">"கடந்த முறை சிகிச்சை வெற்றிகரமாக முடிந்தது!"</span>
+
+<span class="pc-comment">// END UZHAVAN AI MASTER SYSTEM PROMPT</span>
+<span class="pc-comment">// உழவனுக்கு ஒரு சிந்திக்கும் தோழன்</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ══════════ FOOTER ══════════ -->
+  <div class="footer-section">
+    <div class="footer-inner reveal">
+      <div style="font-size:72px;margin-bottom:24px;filter:drop-shadow(0 0 40px rgba(122,182,72,0.5));">🌾</div>
+      <p class="footer-quote">
+        "இது வெறும் AI அல்ல.<br>
+        <span>இது தமிழ் விவசாயத்தின் எதிர்காலம்.</span>"
+      </p>
+      <p class="footer-sub">It does not answer questions. It protects livelihoods.</p>
+
+      <div class="footer-final-badge">
+        <span>🇮🇳</span>
+        <span>UZHAVAN AI — உழவன் AI</span>
+        <span style="color:rgba(245,240,232,0.3)">|</span>
+        
+        <span>🌾</span>
+      </div>
+
+      <div style="margin-top:40px; font-family:var(--font-code); font-size:11px; color:rgba(245,240,232,0.3); letter-spacing:2px;">
+        ANTICIPATES · WARNS · CALCULATES · EXPLAINS · PROTECTS · PLANS · LEARNS · ADAPTS · SPEAKS TAMIL
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ════════════════════════════════════════════════
+     PADDY FIELD ANIMATED CANVAS BACKGROUND
+════════════════════════════════════════════════ -->
+<script>
+(function() {
+  const canvas = document.getElementById('paddyCanvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, stalks = [], particles = [];
+
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+    initStalks();
+  }
+
+  function initStalks() {
+    stalks = [];
+    const count = Math.floor(W / 28);
+    for (let i = 0; i < count; i++) {
+      stalks.push({
+        x: (i / count) * W + Math.random() * 20 - 10,
+        baseY: H,
+        height: 80 + Math.random() * 120,
+        sway: Math.random() * Math.PI * 2,
+        swaySpeed: 0.008 + Math.random() * 0.006,
+        swayAmt: 4 + Math.random() * 8,
+        thickness: 1.5 + Math.random() * 1.5,
+        color: `hsl(${100 + Math.random() * 30}, ${50 + Math.random() * 20}%, ${25 + Math.random() * 15}%)`,
+        hasHead: Math.random() > 0.3,
+        headSide: Math.random() > 0.5 ? 1 : -1
+      });
+    }
+  }
+
+  function initParticles() {
+    for (let i = 0; i < 25; i++) {
+      particles.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        size: 1 + Math.random() * 3,
+        speed: 0.2 + Math.random() * 0.5,
+        opacity: 0.1 + Math.random() * 0.3,
+        drift: (Math.random() - 0.5) * 0.3
+      });
+    }
+  }
+
+  function drawSky() {
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, '#0a1a0a');
+    grad.addColorStop(0.5, '#121f10');
+    grad.addColorStop(1, '#1a3a1a');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  function drawStalk(s, time) {
+    const swayOffset = Math.sin(time * s.swaySpeed + s.sway) * s.swayAmt;
+    const topX = s.x + swayOffset;
+    const topY = s.baseY - s.height;
+
+    ctx.beginPath();
+    ctx.moveTo(s.x, s.baseY);
+    ctx.quadraticCurveTo(
+      s.x + swayOffset * 0.5,
+      s.baseY - s.height * 0.5,
+      topX,
+      topY
+    );
+    ctx.strokeStyle = s.color;
+    ctx.lineWidth = s.thickness;
+    ctx.globalAlpha = 0.6;
+    ctx.stroke();
+
+    if (s.hasHead) {
+      const headLen = 14 + Math.random() * 4;
+      const headAngle = Math.PI / 4 * s.headSide;
+      ctx.beginPath();
+      ctx.moveTo(topX, topY);
+      ctx.lineTo(topX + Math.sin(headAngle) * headLen, topY + Math.cos(headAngle) * headLen * 0.3);
+      ctx.strokeStyle = `hsl(45, 60%, 35%)`;
+      ctx.lineWidth = s.thickness * 0.8;
+      ctx.globalAlpha = 0.5;
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawParticles(time) {
+    particles.forEach(p => {
+      p.y -= p.speed;
+      p.x += p.drift;
+      if (p.y < -10) { p.y = H + 10; p.x = Math.random() * W; }
+      if (p.x < 0 || p.x > W) p.drift *= -1;
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(122, 182, 72, ${p.opacity * (0.7 + 0.3 * Math.sin(time * 0.001 + p.x))})`;
+      ctx.fill();
+    });
+  }
+
+  let time = 0;
+  function animate() {
+    time++;
+    ctx.clearRect(0, 0, W, H);
+    drawSky();
+    stalks.forEach(s => drawStalk(s, time));
+    drawParticles(time);
+    requestAnimationFrame(animate);
+  }
+
+  resize();
+  initParticles();
+  window.addEventListener('resize', resize);
+  animate();
+})();
+</script>
+
+<!-- ════════════════════════════════════════════════
+     SCROLL REVEAL
+════════════════════════════════════════════════ -->
+<script>
+(function() {
+  const reveals = document.querySelectorAll('.reveal, .reveal-left');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => {
+          entry.target.classList.add('visible');
+        }, 60 * (Array.from(reveals).indexOf(entry.target) % 5));
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+
+  reveals.forEach(el => observer.observe(el));
+})();
+</script>
+
+<!-- ════════════════════════════════════════════════
+     INTERACTIVE ELEMENTS
+════════════════════════════════════════════════ -->
+<script>
+// Chip interactions
+document.querySelectorAll('.chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    chip.style.background = 'rgba(122,182,72,0.4)';
+    chip.style.color = 'white';
+    setTimeout(() => {
+      chip.style.background = '';
+      chip.style.color = '';
+    }, 500);
+  });
+});
+
+// Voice button pulse
+const voiceBtn = document.querySelector('.voice-btn');
+let voiceActive = false;
+if (voiceBtn) {
+  voiceBtn.addEventListener('click', () => {
+    voiceActive = !voiceActive;
+    if (voiceActive) {
+      voiceBtn.style.background = 'linear-gradient(135deg, #ff4444, #cc2222)';
+      voiceBtn.style.animation = 'pulse-voice 0.8s ease-in-out infinite';
+    } else {
+      voiceBtn.style.background = '';
+      voiceBtn.style.animation = '';
+    }
+  });
+}
+
+// Send button interaction
+const sendBtn = document.querySelector('.send-btn');
+if (sendBtn) {
+  sendBtn.addEventListener('click', () => {
+    sendBtn.style.transform = 'scale(0.9)';
+    setTimeout(() => { sendBtn.style.transform = ''; }, 200);
+  });
+}
+
+// Stat counter animation
+function animateCounters() {
+  document.querySelectorAll('.stat-num').forEach(el => {
+    const text = el.textContent.trim();
+    if (!isNaN(parseFloat(text))) {
+      const target = parseFloat(text);
+      let current = 0;
+      const step = target / 40;
+      const interval = setInterval(() => {
+        current += step;
+        if (current >= target) { current = target; clearInterval(interval); }
+        el.textContent = Math.floor(current) + (text.includes('+') ? '+' : '');
+      }, 30);
+    }
+  });
+}
+
+setTimeout(animateCounters, 800);
+</script>
+
+<style>
+@keyframes pulse-voice {
+  0%,100% { box-shadow: 0 0 0 0 rgba(255,68,68,0.4); }
+  50% { box-shadow: 0 0 0 12px rgba(255,68,68,0); }
+}
+</style>
+
+</body>
+</html>

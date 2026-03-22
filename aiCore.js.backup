@@ -1,0 +1,179 @@
+// ════════════════════════════════════════════════════════════════
+// UZHAVAN AI — CENTRAL GEMINI CORE (CORRECTED)
+// Fixed: Using correct @google/generative-ai package
+// ════════════════════════════════════════════════════════════════
+
+'use strict';
+
+const { GoogleGenerativeAI } = require('@google/generative-ai');
+
+if (!process.env.GEMINI_API_KEY) {
+  throw new Error('❌ GEMINI_API_KEY not found in environment variables');
+}
+
+const DEFAULT_MODEL = process.env.GEMINI_MODEL || 'gemini-2.0-flash-exp';
+
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+
+// ────────────────────────────────────────────────────────────────
+// Internal helpers
+// ────────────────────────────────────────────────────────────────
+
+function buildParts(prompt, imageBase64, mimeType) {
+  if (!prompt || typeof prompt !== 'string') {
+    throw new Error('Prompt must be a non-empty string');
+  }
+
+  const parts = [{ text: prompt }];
+
+  if (imageBase64 && mimeType) {
+    parts.push({
+      inlineData: {
+        mimeType,
+        data: imageBase64
+      }
+    });
+  }
+
+  return parts;
+}
+
+function extractText(result) {
+  try {
+    // Primary method: response.text()
+    if (result?.response?.text) {
+      return result.response.text();
+    }
+
+    // Fallback: candidates array
+    if (result?.response?.candidates?.[0]?.content?.parts) {
+      return result.response.candidates[0].content.parts
+        .map(part => part.text || '')
+        .join('');
+    }
+
+    return '';
+  } catch (error) {
+    console.error('Error extracting text:', error);
+    return '';
+  }
+}
+
+// ────────────────────────────────────────────────────────────────
+// Normal (non-streaming) generation
+// ────────────────────────────────────────────────────────────────
+
+async function generateAI({
+  prompt,
+  imageBase64 = null,
+  mimeType = null,
+  model,
+  generationConfig = {}
+}) {
+  try {
+    const modelName = model || DEFAULT_MODEL;
+    
+    const generativeModel = genAI.getGenerativeModel({
+      model: modelName,
+      generationConfig: {
+        temperature: generationConfig.temperature || 0.2,
+        topP: generationConfig.topP || 0.8,
+        topK: generationConfig.topK || 40,
+        maxOutputTokens: generationConfig.maxOutputTokens || 2048,
+      }
+    });
+
+    const parts = buildParts(prompt, imageBase64, mimeType);
+    
+    console.log(`🤖 Calling Gemini API (${modelName})...`);
+    const result = await generativeModel.generateContent({
+      contents: [{ role: 'user', parts }]
+    });
+
+    const text = extractText(result);
+
+    if (!text || text.trim().length === 0) {
+      throw new Error('Empty AI response');
+    }
+
+    console.log(`✅ AI response received (${text.length} chars)`);
+    return text.trim();
+
+  } catch (error) {
+    console.error('🚨 AI Core Error (generateAI):', error.message);
+    
+    // Provide more helpful error messages
+    if (error.message.includes('API_KEY_INVALID')) {
+      throw new Error('Invalid Gemini API key. Please check your .env file');
+    }
+    if (error.message.includes('PERMISSION_DENIED')) {
+      throw new Error('Gemini API access denied. Check API key permissions');
+    }
+    if (error.message.includes('RESOURCE_EXHAUSTED')) {
+      throw new Error('Gemini API quota exceeded. Please try again later');
+    }
+    
+    throw error;
+  }
+}
+
+// ────────────────────────────────────────────────────────────────
+// Streaming generation (SSE)
+// ────────────────────────────────────────────────────────────────
+
+async function generateAIStream({
+  prompt,
+  imageBase64 = null,
+  mimeType = null,
+  model,
+  generationConfig = {},
+  onToken
+}) {
+  if (typeof onToken !== 'function') {
+    throw new Error('onToken callback is required for streaming generation');
+  }
+
+  try {
+    const modelName = model || DEFAULT_MODEL;
+    
+    const generativeModel = genAI.getGenerativeModel({
+      model: modelName,
+      generationConfig: {
+        temperature: generationConfig.temperature || 0.2,
+        topP: generationConfig.topP || 0.8,
+        topK: generationConfig.topK || 40,
+        maxOutputTokens: generationConfig.maxOutputTokens || 2048,
+      }
+    });
+
+    const parts = buildParts(prompt, imageBase64, mimeType);
+    
+    console.log(`🤖 Starting Gemini stream (${modelName})...`);
+    const result = await generativeModel.generateContentStream({
+      contents: [{ role: 'user', parts }]
+    });
+
+    for await (const chunk of result.stream) {
+      const chunkText = chunk.text();
+      if (chunkText) {
+        onToken(chunkText);
+      }
+    }
+
+    console.log(`✅ Stream completed`);
+
+  } catch (error) {
+    console.error('🚨 Streaming Error (generateAIStream):', error.message);
+    
+    if (error.message.includes('API_KEY_INVALID')) {
+      throw new Error('Invalid Gemini API key');
+    }
+    
+    throw error;
+  }
+}
+
+module.exports = {
+  generateAI,
+  generateAIStream
+};
